@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.events.session.ReadyEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.LoggerFactory;
 
 public class EventListener extends ListenerAdapter {
     private final BotInstance botInstance;
@@ -27,9 +28,12 @@ public class EventListener extends ListenerAdapter {
         if (botInstance.getAudioManager() != null && botInstance.getAudioManager().getConnectedChannel() != null) {
             VoiceChannel channel = botInstance.getAudioManager().getConnectedChannel().asVoiceChannel();
             if (channel.getMembers().stream().anyMatch(m -> m.getUser().getIdLong() == event.getAuthor().getIdLong())) {
-                CustomAudioReceiveHandle receiver = (CustomAudioReceiveHandle) botInstance.getAudioManager().getReceivingHandler();
-                assert receiver != null;
-                receiver.startRecording();
+                if (botInstance.getAudioManager().getReceivingHandler() instanceof CustomAudioReceiveHandle receiver) {
+                    receiver.startRecording();
+                    LoggerFactory.getLogger(this.getClass()).info("Manual audio recording requested for {} by {}", receiver.getVcId(), event.getAuthor().getIdLong());
+                } else {
+                    LoggerFactory.getLogger(this.getClass()).error("Failed to obtain Audio Receiver on message event");
+                }
             }
         }
     }
@@ -38,8 +42,8 @@ public class EventListener extends ListenerAdapter {
     public void onGuildVoiceUpdate(@NotNull GuildVoiceUpdateEvent event) {
         if (botInstance.isAvailable()) return;
 
-        AudioChannelUnion botsChannel = botInstance.getAudioManager().getConnectedChannel();
-        AudioChannelUnion oldChannel = event.getChannelLeft();
+        final AudioChannelUnion botsChannel = botInstance.getAudioManager().getConnectedChannel();
+        final AudioChannelUnion oldChannel = event.getChannelLeft();
 
         if (event.getEntity().getIdLong() == event.getJDA().getSelfUser().getIdLong() && oldChannel != null && event.getChannelJoined() != null) {
             botInstance.leaveChannel();
@@ -47,13 +51,13 @@ public class EventListener extends ListenerAdapter {
         }
 
         if (botsChannel == null || oldChannel == null) return;
-        if (botsChannel.getIdLong() != event.getChannelLeft().getIdLong()) return;
+        if (botsChannel.getIdLong() != oldChannel.getIdLong()) return;
         if (event.getEntity().getIdLong() == event.getJDA().getSelfUser().getIdLong()) {
             botInstance.leaveChannel();
             return;
         }
 
-        if (event.getChannelLeft().getMembers().stream().filter(m -> !m.getUser().isBot()).count() <= 1) {
+        if (oldChannel.getMembers().stream().filter(m -> !m.getUser().isBot()).count() <= 1) {
             botInstance.leaveChannel();
         }
     }
