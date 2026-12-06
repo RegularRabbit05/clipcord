@@ -18,6 +18,10 @@
             <id>github</id>
             <url>https://maven.pkg.github.com/RegularRabbit05/JDA</url>
         </repository>
+        <repository>
+            <id>github-jump3r</id>
+            <url>https://maven.pkg.github.com/RegularRabbit05/jump3r</url>
+        </repository>
     </repositories>
 
     <build>
