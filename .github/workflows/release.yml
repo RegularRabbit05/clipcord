@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      packages: read
     outputs:
       tag_name: build-${{ github.run_id }}
     steps:
@@ -23,9 +24,12 @@ jobs:
           java-version: '25'
           distribution: 'graalvm-community'
           cache: 'maven'
+          server-id: github
 
       - name: Build with Maven
         run: mvn clean package
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Get Current Date
         id: date
