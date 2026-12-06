@@ -54,38 +54,44 @@ public class CustomAudioReceiveHandle implements AudioReceiveHandler {
     @Override
     public void handleCombinedAudio(@NotNull CombinedAudio combinedAudio) {
         final byte[] frame = combinedAudio.getAudioData(1.0);
-        final boolean overrun = buffer.push(frame);
+        synchronized (this) {
+            final boolean overrun = buffer.push(frame);
 
-        if (recording) {
-            if (overrun) {
-                final byte [] samples = analyzer.trimSilence(buffer.getBuffer());
-                buffer.flush();
-                recording = false;
-                LoggerFactory.getLogger(this.getClass()).info("Received combined audio receiver {} finished recording", vcId);
-                try {
-                    final MediaType parser = MediaType.parse("audio/mpeg");
-                    assert parser != null;
-                    final byte [] file = encoder.encode(samples);
-                    //noinspection resource
-                    final FileUpload fileUpload = FileUpload.fromData(file, "clip.mp3");
-                    final FileUpload upload = fileUpload.asVoiceMessage(
-                            parser,
-                            analyzer.generateWaveform(samples),
-                            Duration.ofSeconds(analyzer.seconds(samples))
-                    );
-                    parent.sendRecordedAudio(upload, vcId);
-                } catch (IOException e) {
-                    LoggerFactory.getLogger(this.getClass()).error("Encoding error for channel {}", vcId, e);
+            if (recording) {
+                if (overrun) {
+                    final byte [] samples = analyzer.trimSilence(buffer.getBuffer());
+                    buffer.flush();
+                    recording = false;
+                    LoggerFactory.getLogger(this.getClass()).info("Received combined audio receiver {} finished recording", vcId);
+                    if (samples.length > 0) {
+                        try {
+                            final MediaType parser = MediaType.parse("audio/mpeg");
+                            assert parser != null;
+                            final byte[] file = encoder.encode(samples);
+                            //noinspection resource
+                            final FileUpload fileUpload = FileUpload.fromData(file, "clip.mp3");
+                            final FileUpload upload = fileUpload.asVoiceMessage(
+                                    parser,
+                                    analyzer.generateWaveform(samples),
+                                    Duration.ofSeconds(analyzer.seconds(samples))
+                            );
+                            parent.sendRecordedAudio(upload, vcId);
+                        } catch (IOException e) {
+                            LoggerFactory.getLogger(this.getClass()).error("Encoding error for channel {}", vcId, e);
+                        }
+                    } else {
+                        parent.sendRecordedAudio(null, vcId);
+                    }
+                    resetCheckTimer();
                 }
-                resetCheckTimer();
-            }
-        } else {
-            if (nextCheck < System.currentTimeMillis()) {
-                resetCheckTimer();
-                final byte [] samples = buffer.getBytes(thrLen * analyzer.getByteRate());
-                if (analyzer.measure(samples)) {
-                    startRecording();
-                    LoggerFactory.getLogger(this.getClass()).info("Combined audio receiver {} over the last {} seconds exceeded threshold", vcId, thrLen);
+            } else {
+                if (nextCheck < System.currentTimeMillis()) {
+                    resetCheckTimer();
+                    final byte [] samples = buffer.getBytes(thrLen * analyzer.getByteRate());
+                    if (analyzer.measure(samples)) {
+                        startRecording();
+                        LoggerFactory.getLogger(this.getClass()).info("Combined audio receiver {} over the last {} seconds exceeded threshold", vcId, thrLen);
+                    }
                 }
             }
         }
@@ -99,9 +105,11 @@ public class CustomAudioReceiveHandle implements AudioReceiveHandler {
     }
 
     public void startRecording() {
-        if (!recording) {
-            recording = true;
-            buffer.align(aftLen * analyzer.getByteRate());
+        synchronized (this) {
+            if (!recording) {
+                recording = true;
+                buffer.align(aftLen * analyzer.getByteRate());
+            }
         }
     }
 

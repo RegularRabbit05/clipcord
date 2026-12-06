@@ -122,8 +122,9 @@ public class BotInstance extends ListenerAdapter {
             LoggerFactory.getLogger(this.getClass()).error("Error for bot {}, channel {} doesn't exist", botID, outputChannelID);
             return;
         }
-        textChannelById.sendMessage(String.format("<#%d>", channelId))
-            .queue(v -> v.getChannel().asTextChannel().sendFiles(audioFile).setVoiceMessage(true).queue());
+        if (audioFile == null) textChannelById.sendMessage(String.format("Channel <#%d>'s clip was empty!", channelId)).queue(); else
+            textChannelById.sendMessage(String.format("<#%d>", channelId))
+                .queue(v -> v.getChannel().asTextChannel().sendFiles(audioFile).setVoiceMessage(true).queue());
     }
 
     public String getActivationWord() {
