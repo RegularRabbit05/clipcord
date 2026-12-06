@@ -28,6 +28,7 @@ public class CustomAudioReceiveHandle implements AudioReceiveHandler {
     private final MP3Encoder encoder;
 
     private boolean recording;
+    private long nextCheck;
 
     public CustomAudioReceiveHandle(BotInstance botInstance, final long vcId, final int clipLen, final int thrLen, final int aftLen, final int maxVolume) {
         this.vcId = vcId;
@@ -39,6 +40,7 @@ public class CustomAudioReceiveHandle implements AudioReceiveHandler {
         this.encoder = new MP3Encoder(AUDIO_SAMPLE_CHANNELS, AUDIO_SAMPLE_BYTES, AUDIO_SAMPLE_RATE, true, 128);
 
         this.recording = false;
+        resetCheckTimer();
 
         LoggerFactory.getLogger(this.getClass()).info("Created listener for channel {}", vcId);
     }
@@ -74,13 +76,17 @@ public class CustomAudioReceiveHandle implements AudioReceiveHandler {
                 } catch (IOException e) {
                     LoggerFactory.getLogger(this.getClass()).error("Encoding error for channel {}", vcId, e);
                 }
+                resetCheckTimer();
             }
         } else {
-            final byte [] samples = buffer.getBytes(thrLen * analyzer.getByteRate());
-            if (analyzer.measure(samples)) {
-                recording = true;
-                buffer.align(aftLen * analyzer.getByteRate());
-                LoggerFactory.getLogger(this.getClass()).info("Combined audio receiver {} over the last {} seconds exceeded threshold", vcId, thrLen);
+            if (nextCheck < System.currentTimeMillis()) {
+                resetCheckTimer();
+                final byte [] samples = buffer.getBytes(thrLen * analyzer.getByteRate());
+                if (analyzer.measure(samples)) {
+                    recording = true;
+                    buffer.align(aftLen * analyzer.getByteRate());
+                    LoggerFactory.getLogger(this.getClass()).info("Combined audio receiver {} over the last {} seconds exceeded threshold", vcId, thrLen);
+                }
             }
         }
     }
@@ -98,5 +104,9 @@ public class CustomAudioReceiveHandle implements AudioReceiveHandler {
             buffer.align(aftLen * analyzer.getByteRate());
             LoggerFactory.getLogger(this.getClass()).info("Manual audio recording requested for {}", vcId);
         }
+    }
+
+    private void resetCheckTimer() {
+        this.nextCheck = System.currentTimeMillis() + 1000L;
     }
 }
