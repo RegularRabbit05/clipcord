@@ -64,13 +64,13 @@ public class CustomAudioReceiveHandle implements AudioReceiveHandler {
                     assert parser != null;
                     final byte [] file = encoder.encode(samples);
                     //noinspection resource
-                    FileUpload fileUpload = FileUpload.fromData(file, "clip.mp3");
+                    final FileUpload fileUpload = FileUpload.fromData(file, "clip.mp3");
                     final FileUpload upload = fileUpload.asVoiceMessage(
                             parser,
                             analyzer.generateWaveform(samples),
                             Duration.ofSeconds(analyzer.seconds(samples))
                     );
-                    parent.sendRecordedAudio(upload);
+                    parent.sendRecordedAudio(upload, vcId);
                 } catch (IOException e) {
                     LoggerFactory.getLogger(this.getClass()).error("Encoding error for channel {}", vcId, e);
                 }

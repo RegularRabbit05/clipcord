@@ -112,7 +112,7 @@ public class BotInstance extends ListenerAdapter {
         return audioManager;
     }
 
-    public void sendRecordedAudio(FileUpload audioFile) {
+    public void sendRecordedAudio(final FileUpload audioFile, final long channelId) {
         if (jda == null || !isReady()) return;
         TextChannel textChannelById;
         try {
@@ -124,7 +124,7 @@ public class BotInstance extends ListenerAdapter {
             LoggerFactory.getLogger(this.getClass()).error("Error for bot {}, channel {} doesn't exist", botID, outputChannelID);
             return;
         }
-        textChannelById.sendFiles(audioFile).setVoiceMessage(true).queue();
+        textChannelById.sendMessage(String.format("<#%d>", channelId)).addFiles(audioFile).setVoiceMessage(true).queue();
     }
 
     public String getActivationWord() {

@@ -4,7 +4,6 @@ import net.dv8tion.jda.api.entities.channel.concrete.VoiceChannel;
 import org.slf4j.LoggerFactory;
 
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.Executors;
@@ -74,7 +73,13 @@ public class Bot {
                                 .filter(vc -> !isAnyBotIn(vc, botIds))
                                 .sorted(Comparator.comparingInt(vc -> -vc.getMembers().size()))
                                 .limit(available.size()).toList();
-                        for (int i = 0; i < channels.size(); i++) available.get(i).joinChannel(channels.get(i));
+                        for (int i = 0; i < channels.size(); i++) {
+                            try {
+                                available.get(i).joinChannel(channels.get(i));
+                            } catch (Exception e) {
+                                LoggerFactory.getLogger(Bot.class).warn("Join failed {}: {}", channels.get(i).getJDA().getSelfUser().getIdLong(), e.getMessage());
+                            }
+                        }
                     })
             );
         }, 5, 5, TimeUnit.SECONDS);
