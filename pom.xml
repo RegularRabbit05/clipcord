@@ -94,7 +94,7 @@
         <dependency>
             <groupId>net.dv8tion</groupId>
             <artifactId>jda</artifactId>
-            <version>6.7.0</version>
+            <version>6.7.1</version>
         </dependency>
         <dependency>
             <groupId>club.minnced</groupId>
