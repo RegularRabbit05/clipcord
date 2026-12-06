@@ -1,6 +1,7 @@
 package com.github.regularrabbit05.clipcord;
 
 import net.dv8tion.jda.api.entities.channel.concrete.VoiceChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.GuildMessageChannel;
 import org.slf4j.LoggerFactory;
 
 import java.util.Comparator;
@@ -69,6 +70,7 @@ public class Bot {
             available.stream().findFirst().ifPresent(
                     first -> first.getJDA().getGuilds().forEach(g -> {
                         final List<VoiceChannel> channels = g.getVoiceChannels().stream()
+                                .filter(GuildMessageChannel::canTalk)
                                 .filter(vc -> vc.getMembers().size() > 1)
                                 .filter(vc -> !isAnyBotIn(vc, botIds))
                                 .sorted(Comparator.comparingInt(vc -> -vc.getMembers().size()))

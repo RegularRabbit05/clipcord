@@ -18,7 +18,7 @@ public class CustomAudioReceiveHandle implements AudioReceiveHandler {
     static private final int AUDIO_SAMPLE_RATE = 48000;
     static private final int AUDIO_SAMPLE_BYTES = 2;
     static private final int AUDIO_SAMPLE_CHANNELS = 2;
-    static private final int AUDIO_SAMPLE_CHECK = 250;
+    static private final int AUDIO_SAMPLE_CHECK = 1000;
 
     private final long vcId;
     private final BotInstance parent;
