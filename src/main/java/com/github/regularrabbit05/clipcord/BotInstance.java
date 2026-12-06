@@ -117,9 +117,7 @@ public class BotInstance extends ListenerAdapter {
         TextChannel textChannelById;
         try {
             textChannelById = jda.getTextChannelById(outputChannelID);
-            if (textChannelById == null) {
-                throw new IllegalStateException("No text channel found with id " + outputChannelID);
-            }
+            if (textChannelById == null) throw new IllegalStateException("No text channel found with id " + outputChannelID);
         } catch (Exception ignored) {
             LoggerFactory.getLogger(this.getClass()).error("Error for bot {}, channel {} doesn't exist", botID, outputChannelID);
             return;

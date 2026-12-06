@@ -10,7 +10,7 @@ public class MP3Encoder {
     private final AudioFormat format;
     private final int channels, bitrate;
 
-    public MP3Encoder(int channels, int depth, int rate, boolean isBigEndian, int bitrate) {
+    public MP3Encoder(final int channels, final int depth, final int rate, final boolean isBigEndian, final int bitrate) {
         if (channels <= 0) throw new IllegalArgumentException("Must have at least 1 channel");
         if (depth <= 0) throw new IllegalArgumentException("Must have at least 1 byte of depth");
         if (rate <= 0) throw new IllegalArgumentException("Sample rate must be positive");
@@ -20,7 +20,7 @@ public class MP3Encoder {
         this.format = new AudioFormat(rate, depth * 8, channels, true, isBigEndian);
     }
 
-    public byte[] encode(byte[] pcmBytes) throws IOException {
+    public byte[] encode(final byte[] pcmBytes) throws IOException {
         if (pcmBytes == null || pcmBytes.length == 0) return new byte[0];
         final LameEncoder encoder = new LameEncoder(format, bitrate, channels, LameEncoder.QUALITY_MIDDLE, false);
         try (ByteArrayOutputStream mp3Stream = new ByteArrayOutputStream()) {
