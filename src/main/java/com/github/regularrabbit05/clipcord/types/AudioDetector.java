@@ -43,7 +43,7 @@ public class AudioDetector {
             final OnlineModelConfig modelConfig = OnlineModelConfig.builder()
                     .setTransducer(transducer)
                     .setTokens(getFile(baseDir, "tokens.txt"))
-                    .setNumThreads(2)
+                    .setNumThreads(1)
                     .setProvider("cpu")
                     .setDebug(false)
                     .build();
