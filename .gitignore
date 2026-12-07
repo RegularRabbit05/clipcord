@@ -37,3 +37,10 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Voice Activation Model ###
+/keywords.txt
+/tokens.txt
+/decoder.onnx
+/encoder.onnx
+/joiner.onnx
