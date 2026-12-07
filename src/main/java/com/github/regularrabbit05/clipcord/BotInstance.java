@@ -134,8 +134,7 @@ public class BotInstance {
     }
 
     public void playActivationCue(final long channelId) {
-        if (audioManager == null || soundBoardEventListener != null) return;
-        if (jda == null || !isReady() || soundBoardId == 0) return;
+        if (audioManager == null || jda == null || !isReady() || soundBoardId == 0) return;
         VoiceChannel voiceChannelById;
         try {
             voiceChannelById = jda.getVoiceChannelById(channelId);
